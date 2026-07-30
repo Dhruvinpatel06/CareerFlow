@@ -186,5 +186,5 @@ Distributed under the MIT License. See `LICENSE` for details.
 ---
 
 <div align="center">
-  <sub>Built with ❤️ by <a href="https://github.com/Dhruvinpatel06">Dhruvin Patel</a></sub>
+  <sub>Built with by <a href="https://github.com/Dhruvinpatel06">Dhruvin Patel</a></sub>
 </div>
