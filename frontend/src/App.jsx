@@ -25,7 +25,13 @@ import {
 } from 'lucide-react';
 import './App.css';
 
-const API_BASE = 'http://localhost:5000/api';
+const isLocalhost = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+const API_BASE = isLocalhost ? 'http://localhost:5000/api' : '/api';
+const getFileUrl = (relativeUrl) => {
+  if (!relativeUrl) return '#';
+  if (relativeUrl.startsWith('http')) return relativeUrl;
+  return isLocalhost ? `http://localhost:5000${relativeUrl}` : relativeUrl;
+};
 
 function App() {
   // Authentication & Session
@@ -1225,7 +1231,7 @@ function App() {
                           </div>
                         </div>
                         <a 
-                          href={`http://localhost:5000${res.file_url}`} 
+                          href={getFileUrl(res.file_url)} 
                           target="_blank" 
                           rel="noopener noreferrer" 
                           className="btn btn-outline btn-sm"
@@ -1517,7 +1523,7 @@ function App() {
                     {/* Footer Actions */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
                       <a 
-                        href={`http://localhost:5000${app.resume_url}`} 
+                        href={getFileUrl(app.resume_url)} 
                         target="_blank" 
                         rel="noopener noreferrer" 
                         className="btn btn-outline"
