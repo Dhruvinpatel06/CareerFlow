@@ -842,9 +842,14 @@ function App() {
           <div>
             {/* Hero */}
             <section className="hero">
-              <h1 className="hero-title">Discover Your Next Breakthrough</h1>
+              <div className="hero-pill">
+                <TrendingUp size={14} /> Over 10,000+ Verified Tech & Creative Opportunities
+              </div>
+              <h1 className="hero-title">
+                Discover Your Next <span>Career Breakthrough</span>
+              </h1>
               <p className="hero-subtitle">
-                Explore thousands of high-quality developer, designer and management jobs posted by verified companies worldwide. No fluff. Direct application.
+                Connect directly with leading tech companies and high-growth startups. Verified listings, instant application tracking, and zero recruitment noise.
               </p>
 
               {/* Search Bar */}
@@ -853,7 +858,7 @@ function App() {
                   <Search size={18} />
                   <input 
                     type="text" 
-                    placeholder="Job Title, Skills, or Keyword" 
+                    placeholder="Job Title, Tech Stack, or Keyword" 
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
@@ -868,20 +873,39 @@ function App() {
                   />
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
-                  <button type="submit" className="btn btn-primary" style={{ flex: 1, padding: '8px 12px' }}>
-                    Find Jobs
+                  <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
+                    Search Jobs
                   </button>
                   <button 
                     type="button" 
                     className="btn btn-outline" 
-                    style={{ padding: '8px 12px' }}
+                    style={{ padding: '10px 14px' }}
                     onClick={() => setShowFilters(!showFilters)}
-                    title="Filters"
+                    title="Toggle Filters"
                   >
                     <SlidersHorizontal size={16} />
                   </button>
                 </div>
               </form>
+
+              {/* Quick Tags */}
+              <div className="quick-tags">
+                <span className="quick-tag-label">Popular Searches:</span>
+                {['Engineering', 'Design', 'Full-time', 'Remote', 'Bengaluru', 'Mumbai'].map((tag) => (
+                  <span 
+                    key={tag} 
+                    className="quick-tag-chip"
+                    onClick={() => {
+                      if (['Engineering', 'Design'].includes(tag)) setCategoryFilter(tag);
+                      else if (['Full-time'].includes(tag)) setTypeFilter(tag);
+                      else setLocationQuery(tag);
+                      setTimeout(() => fetchJobs(), 50);
+                    }}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
 
               {/* Advanced Filters */}
               {showFilters && (

@@ -8,7 +8,7 @@ A complete full-stack Job Board Platform built with **Express.js**, **React/Vite
 2.  **Applications & Resumes**: Candidates can upload resume files (PDF, DOC, DOCX, TXT) and submit applications with custom cover letters.
 3.  **Status Tracking**: Candidates can check the status of their applications (Pending, Reviewing, Interviewing, Accepted, Rejected).
 4.  **Notifications**: Real-time notifications for candidates when application status changes, and for employers when candidates apply.
-5.  **Employer Portal**: Post new jobs, manage active listings (toggle open/closed status), and advance candidates through recruitment stages.
+5.  **Employer Portal**: Post new jobs, manage active listings (toggle open/closed status), and advance candidates throu gh recruitment stages.
 6.  **Admin Panel**: Reporting dashboard summarizing platform metrics, application status distribution, job categories, and user management capabilities.
 7.  **Pair Programming Sandbox Banner**: Quick login buttons to switch between Candidate, Employer, and Admin perspectives instantly.
 
