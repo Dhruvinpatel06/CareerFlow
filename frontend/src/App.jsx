@@ -1589,35 +1589,35 @@ function App() {
               System-wide metrics and visual charts summarizing platform performance.
             </p>
 
-            {statistics ? (
+            {statistics && statistics.summary ? (
               <div>
                 {/* Stats Summary Cards */}
                 <div className="stats-grid">
                   <div className="stat-card">
                     <div className="stat-icon-box stat-icon-blue"><Briefcase size={22} /></div>
                     <div className="stat-info">
-                      <span className="stat-value">{statistics.summary.totalJobs}</span>
+                      <span className="stat-value">{statistics.summary?.totalJobs || 0}</span>
                       <span className="stat-label">Total Jobs Posted</span>
                     </div>
                   </div>
                   <div className="stat-card">
                     <div className="stat-icon-box stat-icon-green"><CheckCircle2 size={22} /></div>
                     <div className="stat-info">
-                      <span className="stat-value">{statistics.summary.activeJobs}</span>
+                      <span className="stat-value">{statistics.summary?.activeJobs || 0}</span>
                       <span className="stat-label">Active Open Jobs</span>
                     </div>
                   </div>
                   <div className="stat-card">
                     <div className="stat-icon-box stat-icon-teal"><Users size={22} /></div>
                     <div className="stat-info">
-                      <span className="stat-value">{statistics.summary.totalCandidates}</span>
+                      <span className="stat-value">{statistics.summary?.totalCandidates || 0}</span>
                       <span className="stat-label">Registered Candidates</span>
                     </div>
                   </div>
                   <div className="stat-card">
                     <div className="stat-icon-box stat-icon-orange"><FileText size={22} /></div>
                     <div className="stat-info">
-                      <span className="stat-value">{statistics.summary.totalApplications}</span>
+                      <span className="stat-value">{statistics.summary?.totalApplications || 0}</span>
                       <span className="stat-label">Total Applications</span>
                     </div>
                   </div>
@@ -1631,9 +1631,10 @@ function App() {
                       <TrendingUp size={16} style={{ color: 'var(--success)' }} />
                     </div>
                     <div className="chart-bar-container">
-                      {statistics.statusDistribution.map((dist, idx) => {
-                        const pct = statistics.summary.totalApplications > 0
-                          ? Math.round((dist.count / statistics.summary.totalApplications) * 100)
+                      {(statistics.statusDistribution || []).map((dist, idx) => {
+                        const totalApp = statistics.summary?.totalApplications || 0;
+                        const pct = totalApp > 0
+                          ? Math.round((dist.count / totalApp) * 100)
                           : 0;
                         let barClass = 'chart-bar-primary';
                         if (dist.status === 'Accepted') barClass = 'chart-bar-success';
@@ -1653,7 +1654,7 @@ function App() {
                           </div>
                         );
                       })}
-                      {statistics.statusDistribution.length === 0 && (
+                      {(!statistics.statusDistribution || statistics.statusDistribution.length === 0) && (
                         <div style={{ textAlign: 'center', padding: '20px', color: 'var(--text-light)' }}>
                           No applications yet.
                         </div>
@@ -1667,9 +1668,10 @@ function App() {
                       <Building2 size={16} />
                     </div>
                     <div className="chart-bar-container">
-                      {statistics.categoryDistribution.map((dist, idx) => {
-                        const pct = statistics.summary.totalJobs > 0
-                          ? Math.round((dist.count / statistics.summary.totalJobs) * 100)
+                      {(statistics.categoryDistribution || []).map((dist, idx) => {
+                        const totalJ = statistics.summary?.totalJobs || 0;
+                        const pct = totalJ > 0
+                          ? Math.round((dist.count / totalJ) * 100)
                           : 0;
 
                         return (
@@ -1684,7 +1686,7 @@ function App() {
                           </div>
                         );
                       })}
-                      {statistics.categoryDistribution.length === 0 && (
+                      {(!statistics.categoryDistribution || statistics.categoryDistribution.length === 0) && (
                         <div style={{ textAlign: 'center', padding: '20px', color: 'var(--text-light)' }}>
                           No jobs posted yet.
                         </div>
@@ -1707,18 +1709,18 @@ function App() {
                       </tr>
                     </thead>
                     <tbody>
-                      {statistics.recentApplications.map((app, idx) => (
+                      {(statistics.recentApplications || []).map((app, idx) => (
                         <tr key={idx}>
                           <td>{new Date(app.applied_at).toLocaleString()}</td>
                           <td><strong>{app.candidate_name}</strong></td>
                           <td>{app.job_title}</td>
                           <td>{app.company_name}</td>
                           <td>
-                            <span className={`badge badge-${app.status.toLowerCase()}`}>{app.status}</span>
+                            <span className={`badge badge-${(app.status || 'pending').toLowerCase()}`}>{app.status}</span>
                           </td>
                         </tr>
                       ))}
-                      {statistics.recentApplications.length === 0 && (
+                      {(!statistics.recentApplications || statistics.recentApplications.length === 0) && (
                         <tr>
                           <td colSpan="5" style={{ textAlign: 'center' }}>No recent applications.</td>
                         </tr>
@@ -1745,10 +1747,10 @@ function App() {
               {/* Candidates */}
               <div>
                 <h3 style={{ borderBottom: '2px solid var(--border)', paddingBottom: '8px', marginBottom: '16px' }}>
-                  Candidates ({adminUsers.candidates.length})
+                  Candidates ({adminUsers?.candidates?.length || 0})
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  {adminUsers.candidates.map((cand) => (
+                  {(adminUsers?.candidates || []).map((cand) => (
                     <div key={cand.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px', border: '1px solid var(--border)', borderRadius: '8px', background: 'white' }}>
                       <div>
                         <div style={{ fontWeight: 'bold' }}>{cand.name}</div>
@@ -1772,10 +1774,10 @@ function App() {
               {/* Employers */}
               <div>
                 <h3 style={{ borderBottom: '2px solid var(--border)', paddingBottom: '8px', marginBottom: '16px' }}>
-                  Employers ({adminUsers.employers.length})
+                  Employers ({adminUsers?.employers?.length || 0})
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  {adminUsers.employers.map((emp) => (
+                  {(adminUsers?.employers || []).map((emp) => (
                     <div key={emp.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px', border: '1px solid var(--border)', borderRadius: '8px', background: 'white' }}>
                       <div>
                         <div style={{ fontWeight: 'bold' }}>{emp.name}</div>
