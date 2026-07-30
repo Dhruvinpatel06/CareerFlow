@@ -46,9 +46,19 @@ const upload = multer({
 });
 
 // Initialize database when server starts
-initDb()
+const dbInitPromise = initDb()
   .then(() => console.log('Database initialized.'))
   .catch((err) => console.error('Database initialization failed:', err));
+
+// Middleware to ensure DB is initialized before executing routes
+app.use(async (req, res, next) => {
+  try {
+    await dbInitPromise;
+  } catch (err) {
+    console.error('DB init middleware error:', err);
+  }
+  next();
+});
 
 // ==========================================
 // AUTHENTICATION ENDPOINTS
