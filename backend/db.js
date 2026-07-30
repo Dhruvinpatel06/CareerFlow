@@ -230,6 +230,25 @@ const run = async (sql, params = []) => {
     }
   }
 
+  if (lowerSql.startsWith('delete from candidates')) {
+    const candId = Number(params[0]);
+    store.candidates = (store.candidates || []).filter(c => c.id !== candId);
+    store.job_applications = (store.job_applications || []).filter(a => a.candidate_id !== candId);
+    store.resumes = (store.resumes || []).filter(r => r.candidate_id !== candId);
+    saveStore();
+    return { id: candId, changes: 1 };
+  }
+
+  if (lowerSql.startsWith('delete from employers')) {
+    const empId = Number(params[0]);
+    store.employers = (store.employers || []).filter(e => e.id !== empId);
+    const empJobs = (store.job_listings || []).filter(j => j.employer_id === empId).map(j => j.id);
+    store.job_listings = (store.job_listings || []).filter(j => j.employer_id !== empId);
+    store.job_applications = (store.job_applications || []).filter(a => !empJobs.includes(a.job_id));
+    saveStore();
+    return { id: empId, changes: 1 };
+  }
+
   if (lowerSql.startsWith('update candidates set')) {
     const candidateId = Number(params[params.length - 1]);
     const candidate = store.candidates.find(c => c.id === candidateId);
@@ -267,6 +286,31 @@ const get = async (sql, params = []) => {
   loadStore();
   const lowerSql = sql.toLowerCase().trim();
 
+  // SELECT COUNT queries
+  if (lowerSql.includes('select count(*) as count')) {
+    if (lowerSql.includes('from employers')) {
+      return { count: (store.employers || []).length };
+    }
+    if (lowerSql.includes('from candidates')) {
+      return { count: (store.candidates || []).length };
+    }
+    if (lowerSql.includes('from job_applications')) {
+      if (lowerSql.includes('where job_id = ? and candidate_id = ?')) {
+        const count = (store.job_applications || []).filter(a => a.job_id === Number(params[0]) && a.candidate_id === Number(params[1])).length;
+        return { count };
+      }
+      return { count: (store.job_applications || []).length };
+    }
+    if (lowerSql.includes('from job_listings')) {
+      if (lowerSql.includes("where status = 'open'")) {
+        const count = (store.job_listings || []).filter(j => j.status === 'Open').length;
+        return { count };
+      }
+      return { count: (store.job_listings || []).length };
+    }
+    return { count: 0 };
+  }
+
   if (lowerSql.includes('from employers where email =')) {
     return store.employers.find(e => e.email.toLowerCase() === (params[0] || '').toLowerCase()) || null;
   }
@@ -294,15 +338,6 @@ const get = async (sql, params = []) => {
     return store.employers.find(e => e.id === Number(params[0])) || null;
   }
 
-  if (lowerSql.includes('select count(*) as count from employers')) {
-    return { count: store.employers.length };
-  }
-
-  if (lowerSql.includes('select count(*) as count from job_applications where job_id = ? and candidate_id = ?')) {
-    const count = store.job_applications.filter(a => a.job_id === Number(params[0]) && a.candidate_id === Number(params[1])).length;
-    return { count };
-  }
-
   return null;
 };
 
@@ -310,9 +345,42 @@ const all = async (sql, params = []) => {
   loadStore();
   const lowerSql = sql.toLowerCase().trim();
 
+  if (lowerSql.includes('group by status')) {
+    const counts = {};
+    (store.job_applications || []).forEach(a => {
+      const st = a.status || 'Pending';
+      counts[st] = (counts[st] || 0) + 1;
+    });
+    return Object.keys(counts).map(st => ({ status: st, count: counts[st] }));
+  }
+
+  if (lowerSql.includes('group by category')) {
+    const counts = {};
+    (store.job_listings || []).forEach(j => {
+      const cat = j.category || 'General';
+      counts[cat] = (counts[cat] || 0) + 1;
+    });
+    return Object.keys(counts).map(cat => ({ category: cat, count: counts[cat] }));
+  }
+
+  if (lowerSql.includes('from job_applications ja') || lowerSql.includes('recent')) {
+    const list = (store.job_applications || []).slice().sort((a, b) => new Date(b.applied_at) - new Date(a.applied_at)).slice(0, 10);
+    return list.map(a => {
+      const job = (store.job_listings || []).find(j => j.id === a.job_id);
+      const cand = (store.candidates || []).find(c => c.id === a.candidate_id);
+      const emp = job ? (store.employers || []).find(e => e.id === job.employer_id) : null;
+      return {
+        ...a,
+        job_title: job ? job.title : 'Position',
+        candidate_name: cand ? cand.name : 'Candidate',
+        company_name: emp ? emp.company_name : 'Company'
+      };
+    });
+  }
+
   if (lowerSql.includes('from job_listings')) {
-    let result = store.job_listings.map(j => {
-      const emp = store.employers.find(e => e.id === j.employer_id);
+    let result = (store.job_listings || []).map(j => {
+      const emp = (store.employers || []).find(e => e.id === j.employer_id);
       return {
         ...j,
         company_name: emp ? emp.company_name : 'Company',
@@ -329,11 +397,11 @@ const all = async (sql, params = []) => {
   }
 
   if (lowerSql.includes('from job_applications')) {
-    let result = store.job_applications.map(a => {
-      const job = store.job_listings.find(j => j.id === a.job_id);
-      const cand = store.candidates.find(c => c.id === a.candidate_id);
-      const res = store.resumes.find(r => r.id === a.resume_id);
-      const emp = job ? store.employers.find(e => e.id === job.employer_id) : null;
+    let result = (store.job_applications || []).map(a => {
+      const job = (store.job_listings || []).find(j => j.id === a.job_id);
+      const cand = (store.candidates || []).find(c => c.id === a.candidate_id);
+      const res = (store.resumes || []).find(r => r.id === a.resume_id);
+      const emp = job ? (store.employers || []).find(e => e.id === job.employer_id) : null;
       return {
         ...a,
         job_title: job ? job.title : 'Position',
@@ -360,25 +428,25 @@ const all = async (sql, params = []) => {
   }
 
   if (lowerSql.includes('from resumes where candidate_id =')) {
-    return store.resumes.filter(r => r.candidate_id === Number(params[0]));
+    return (store.resumes || []).filter(r => r.candidate_id === Number(params[0]));
   }
 
   if (lowerSql.includes('from notifications')) {
     if (lowerSql.includes('employer_id =')) {
-      return store.notifications.filter(n => n.employer_id === Number(params[0])).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      return (store.notifications || []).filter(n => n.employer_id === Number(params[0])).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     }
     if (lowerSql.includes('candidate_id =')) {
-      return store.notifications.filter(n => n.candidate_id === Number(params[0])).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      return (store.notifications || []).filter(n => n.candidate_id === Number(params[0])).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     }
-    return store.notifications;
+    return store.notifications || [];
   }
 
   if (lowerSql.includes('from candidates')) {
-    return store.candidates;
+    return store.candidates || [];
   }
 
   if (lowerSql.includes('from employers')) {
-    return store.employers;
+    return store.employers || [];
   }
 
   return [];
