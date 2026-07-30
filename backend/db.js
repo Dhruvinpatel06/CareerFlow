@@ -311,31 +311,36 @@ const get = async (sql, params = []) => {
     return { count: 0 };
   }
 
-  if (lowerSql.includes('from employers where email =')) {
-    return store.employers.find(e => e.email.toLowerCase() === (params[0] || '').toLowerCase()) || null;
-  }
-
-  if (lowerSql.includes('from candidates where email =')) {
-    return store.candidates.find(c => c.email.toLowerCase() === (params[0] || '').toLowerCase()) || null;
-  }
-
-  if (lowerSql.includes('from job_listings where id =')) {
-    const job = store.job_listings.find(j => j.id === Number(params[0]));
+  // Single Job Listing Details (matches "WHERE j.id = ?" or "WHERE id = ?")
+  if (lowerSql.includes('from job_listings') && (lowerSql.includes('where j.id') || lowerSql.includes('where id') || lowerSql.includes('j.id = ?') || lowerSql.includes('id = ?'))) {
+    const jobId = Number(params[0]);
+    const job = (store.job_listings || []).find(j => j.id === jobId);
     if (!job) return null;
-    const emp = store.employers.find(e => e.id === job.employer_id);
+    const emp = (store.employers || []).find(e => e.id === job.employer_id);
     return {
       ...job,
       company_name: emp ? emp.company_name : 'Company',
-      logo_url: emp ? emp.logo_url : ''
+      logo_url: emp ? emp.logo_url : '',
+      website: emp ? emp.website : '',
+      employer_bio: emp ? emp.bio : '',
+      employer_email: emp ? emp.email : ''
     };
   }
 
+  if (lowerSql.includes('from employers where email =')) {
+    return (store.employers || []).find(e => e.email.toLowerCase() === (params[0] || '').toLowerCase()) || null;
+  }
+
+  if (lowerSql.includes('from candidates where email =')) {
+    return (store.candidates || []).find(c => c.email.toLowerCase() === (params[0] || '').toLowerCase()) || null;
+  }
+
   if (lowerSql.includes('from candidates where id =')) {
-    return store.candidates.find(c => c.id === Number(params[0])) || null;
+    return (store.candidates || []).find(c => c.id === Number(params[0])) || null;
   }
 
   if (lowerSql.includes('from employers where id =')) {
-    return store.employers.find(e => e.id === Number(params[0])) || null;
+    return (store.employers || []).find(e => e.id === Number(params[0])) || null;
   }
 
   return null;
