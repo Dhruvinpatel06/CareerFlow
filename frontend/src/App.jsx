@@ -128,17 +128,23 @@ function App() {
   // Initial Fetch & Login recovery
   useEffect(() => {
     fetchJobs();
-    const storedUser = localStorage.getItem('jb_user');
-    const storedRole = localStorage.getItem('jb_role');
-    if (storedUser && storedRole) {
-      const parsedUser = JSON.parse(storedUser);
-      setUser(parsedUser);
-      setRole(storedRole);
-      
-      // Redirect to role appropriate tab
-      if (storedRole === 'admin') setCurrentTab('reports');
-      else if (storedRole === 'employer') setCurrentTab('manage-jobs');
-      else setCurrentTab('jobs');
+    try {
+      const storedUser = localStorage.getItem('jb_user');
+      const storedRole = localStorage.getItem('jb_role');
+      if (storedUser && storedRole) {
+        const parsedUser = JSON.parse(storedUser);
+        setUser(parsedUser);
+        setRole(storedRole);
+        
+        // Redirect to role appropriate tab
+        if (storedRole === 'admin') setCurrentTab('reports');
+        else if (storedRole === 'employer') setCurrentTab('manage-jobs');
+        else setCurrentTab('jobs');
+      }
+    } catch (e) {
+      console.error('Failed to parse stored user:', e);
+      localStorage.removeItem('jb_user');
+      localStorage.removeItem('jb_role');
     }
   }, []);
 
